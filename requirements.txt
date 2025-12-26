@@ -1,0 +1,15 @@
+# requirements.txt
+
+fastapi==0.104.1
+uvicorn==0.24.0
+
+# Core LangChain stack (compatible versions)
+langchain-core==0.1.53
+langchain-openai==0.0.5
+langchain-groq==0.1.0
+langgraph==0.0.13
+
+python-multipart==0.0.6
+pydantic==2.5.0
+httpx==0.25.1
+python-dotenv==1.0.0

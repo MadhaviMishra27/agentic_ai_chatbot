@@ -1,0 +1,790 @@
+<!-- static/index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Lumina - Intelligent Task-Solving AI Agent</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 20px;
+            height: 100%;
+        }
+
+        .sidebar {
+            background: rgba(255,255,255,0.95);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 20px 60px rgba(0,0,0,.1);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            min-height: 0;
+        }
+
+        .chat-container {
+            background: rgba(255,255,255,0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,.1);
+            backdrop-filter: blur(10px);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .input-container {
+            background: rgba(255,255,255,0.95);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,.1);
+            backdrop-filter: blur(10px);
+            flex-shrink: 0;
+        }
+
+        h1 { font-size: 24px; color: #2d3748; margin-bottom: 10px; }
+        h2 { font-size: 18px; color: #4a5568; margin-bottom: 15px; }
+
+        .model-options {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+
+        .model-option {
+            padding: 12px;
+            border-radius: 12px;
+            border: 2px solid #e2e8f0;
+            cursor: pointer;
+            background: #f7fafc;
+            margin-bottom: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .model-option:hover {
+            background: #edf2f7;
+            border-color: #cbd5e0;
+        }
+
+        .model-option.active {
+            background: #4299e1;
+            color: white;
+            border-color: #4299e1;
+        }
+
+        .tool-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .tool-tag {
+            background: #48bb78;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .chat-header {
+            padding: 20px;
+            border-bottom: 1px solid #e2e8f0;
+            flex-shrink: 0;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .message {
+            margin-bottom: 16px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            max-width: 85%;
+            word-wrap: break-word;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user {
+            background: #4299e1;
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.assistant {
+            background: #edf2f7;
+            color: #2d3748;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message.system {
+            background: #fefcbf;
+            color: #744210;
+            font-size: 13px;
+            max-width: 100%;
+            border-left: 4px solid #d69e2e;
+        }
+
+        .typing-indicator {
+            display: inline-flex;
+            gap: 4px;
+            padding: 12px 16px;
+            background: #edf2f7;
+            border-radius: 12px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #a0aec0;
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-6px); }
+        }
+
+        .input-area {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .input-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 0 12px;
+            background: white;
+        }
+
+        .plus-btn {
+            font-size: 24px;
+            cursor: pointer;
+            margin-right: 8px;
+            color: #667eea;
+            padding: 8px;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+
+        .plus-btn:hover {
+            background: #f7fafc;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            border: none;
+            padding: 14px 6px;
+            font-size: 16px;
+            outline: none;
+            background: transparent;
+        }
+
+        button {
+            padding: 14px 28px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        input[type="file"] { 
+            display: none; 
+        }
+
+        .file-preview {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f8fafc;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .file-preview span {
+            font-size: 14px;
+            color: #4a5568;
+        }
+
+        .file-remove {
+            margin-left: auto;
+            color: #f56565;
+            cursor: pointer;
+            font-weight: bold;
+            padding: 4px 8px;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+
+        .file-remove:hover {
+            background: #fed7d7;
+        }
+
+        .status-indicator {
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #718096;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .status-dot.connected { background: #48bb78; }
+        .status-dot.connecting { background: #ed8936; animation: pulse 1.5s infinite; }
+        .status-dot.disconnected { background: #f56565; }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .tools-section {
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .sidebar {
+                max-height: 200px;
+            }
+            
+            .message {
+                max-width: 90%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <h1>&#10024; Lumina</h1>
+        <p>Intelligent Task-Solving Agent</p>
+
+        <div class="model-options" id="modelOptions">
+            <!-- Models loaded here -->
+        </div>
+
+        <div class="tools-section">
+            <h2>Available Tools</h2>
+            <div id="toolList" class="tool-list"></div>
+        </div>
+
+        <div class="status-indicator">
+            <div class="status-dot" id="statusDot"></div>
+            <span id="statusText">Connecting...</span>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+        <div class="chat-container">
+            <div class="chat-header">
+                <h2>Conversation</h2>
+            </div>
+            <div id="chatMessages" class="chat-messages">
+                <div class="message system">
+                    Hello! I'm Lumina, your intelligent AI assistant. Ready to help. Try asking me something!
+                </div>
+            </div>
+        </div>
+
+        <div class="input-container">
+            <div id="filePreview" class="file-preview" style="display: none;"></div>
+            <div class="input-area">
+                <div class="input-wrapper">
+                    <span class="plus-btn" onclick="document.getElementById('fileInput').click()" title="Attach file">+</span>
+                    <input type="file" id="fileInput" accept=".txt,.pdf,.doc,.docx,.jpg,.jpeg,.png,.csv,.json">
+                    <input type="text" id="messageInput" placeholder="Type your message..." onkeypress="handleKeyPress(event)">
+                </div>
+                <button id="sendButton" onclick="sendMessage()">Send</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let ws = null;
+let currentModel = null;
+let sessionId = 'session-' + Date.now();
+let attachedFile = null;
+let isStreaming = false;
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', () => {
+    loadModels();
+    loadTools();
+    connectWebSocket();
+    updateStatus('Connecting...', 'connecting');
+    
+    // Focus on input field
+    document.getElementById('messageInput').focus();
+});
+
+// Handle file selection
+document.getElementById('fileInput').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        // Check file size (max 5MB)
+        if (file.size > 5 * 1024 * 1024) {
+            alert('File size too large. Please select a file smaller than 5MB.');
+            this.value = '';
+            return;
+        }
+        
+        attachedFile = file;
+        showFilePreview(file);
+    }
+});
+
+// Show file preview
+function showFilePreview(file) {
+    const preview = document.getElementById('filePreview');
+    // Use HTML entity for paperclip emoji
+    preview.innerHTML = `
+        <span style="font-size: 14px;">&#128206;</span>
+        <span>${escapeHtml(file.name)} (${formatFileSize(file.size)})</span>
+        <span class="file-remove" onclick="removeFile()">&#x2715;</span>
+    `;
+    preview.style.display = 'flex';
+}
+
+// Helper to escape HTML
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// Remove file
+function removeFile() {
+    attachedFile = null;
+    document.getElementById('fileInput').value = '';
+    document.getElementById('filePreview').style.display = 'none';
+}
+
+// Format file size
+function formatFileSize(bytes) {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+}
+
+// Handle Enter key
+function handleKeyPress(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+    }
+}
+
+// Connect WebSocket
+function connectWebSocket() {
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const wsUrl = `${protocol}//${window.location.host}/ws`;
+    
+    ws = new WebSocket(wsUrl);
+    
+    ws.onopen = () => {
+        console.log('WebSocket connected');
+        updateStatus('Connected', 'connected');
+    };
+    
+    ws.onmessage = (event) => {
+        try {
+            const data = JSON.parse(event.data);
+            handleWebSocketMessage(data);
+        } catch (error) {
+            console.error('Error parsing WebSocket message:', error);
+        }
+    };
+    
+    ws.onerror = (error) => {
+        console.error('WebSocket error:', error);
+        updateStatus('Connection error', 'disconnected');
+    };
+    
+    ws.onclose = () => {
+        console.log('WebSocket disconnected');
+        updateStatus('Disconnected', 'disconnected');
+        
+        // Try to reconnect after 5 seconds
+        setTimeout(() => {
+            if (ws && ws.readyState === WebSocket.CLOSED) {
+                connectWebSocket();
+            }
+        }, 5000);
+    };
+}
+
+// Handle WebSocket messages
+function handleWebSocketMessage(data) {
+    switch (data.type) {
+        case 'chunk':
+            appendToAssistantMessage(data.content);
+            break;
+        case 'complete':
+            isStreaming = false;
+            enableSendButton();
+            break;
+        case 'error':
+            addSystemMessage(`Error: ${data.content}`);
+            isStreaming = false;
+            enableSendButton();
+            break;
+        case 'file_processed':
+            addSystemMessage(`File processed: ${data.filename}`);
+            break;
+    }
+}
+
+// Update connection status
+function updateStatus(text, status) {
+    const dot = document.getElementById('statusDot');
+    const textEl = document.getElementById('statusText');
+    
+    dot.className = `status-dot ${status}`;
+    textEl.textContent = text;
+}
+
+// Send message
+async function sendMessage() {
+    const input = document.getElementById('messageInput');
+    const message = input.value.trim();
+    
+    // Check if we can send
+    if ((!message && !attachedFile) || isStreaming) {
+        return;
+    }
+    
+    // Add user message to chat
+    if (message) {
+        addUserMessage(message);
+    }
+    
+    // Prepare payload
+    const payload = {
+        message: message,
+        model: currentModel,
+        session_id: sessionId
+    };
+    
+    // Handle file if attached
+    if (attachedFile) {
+        try {
+            const fileData = await readFileAsBase64(attachedFile);
+            payload.file = {
+                name: attachedFile.name,
+                type: attachedFile.type,
+                size: attachedFile.size,
+                data: fileData
+            };
+            // Use HTML entity for paperclip emoji
+            addSystemMessage(`&#128206 Attached file: ${attachedFile.name}`);
+        } catch (error) {
+            addSystemMessage(`Error reading file: ${error.message}`);
+        }
+    }
+    
+    // Clear input and reset file
+    input.value = '';
+    removeFile();
+    
+    // Add typing indicator
+    addTypingIndicator();
+    
+    // Disable send button during streaming
+    isStreaming = true;
+    disableSendButton();
+    
+    // Send via WebSocket
+    if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify(payload));
+    } else {
+        // Fallback to HTTP
+        sendViaHttp(payload);
+    }
+}
+
+// Read file as base64
+function readFileAsBase64(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+            const base64String = reader.result.split(',')[1];
+            resolve(base64String);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+    });
+}
+
+// Send via HTTP (fallback)
+async function sendViaHttp(payload) {
+    try {
+        const response = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        
+        const data = await response.json();
+        removeTypingIndicator();
+        
+        if (data.error) {
+            addSystemMessage(`Error: ${data.error}`);
+        } else {
+            addAssistantMessage(data.response, data.tools_used);
+        }
+        
+        isStreaming = false;
+        enableSendButton();
+    } catch (error) {
+        removeTypingIndicator();
+        addSystemMessage(`HTTP Error: ${error.message}`);
+        isStreaming = false;
+        enableSendButton();
+    }
+}
+
+// Add user message
+function addUserMessage(text) {
+    const container = document.getElementById('chatMessages');
+    const messageDiv = document.createElement('div');
+    messageDiv.className = 'message user';
+    messageDiv.textContent = text;
+    container.appendChild(messageDiv);
+    scrollToBottom();
+}
+
+// Add assistant message
+function addAssistantMessage(text, tools = []) {
+    const container = document.getElementById('chatMessages');
+    const messageDiv = document.createElement('div');
+    messageDiv.className = 'message assistant';
+    messageDiv.textContent = text;
+    
+    if (tools && tools.length > 0) {
+        const toolsDiv = document.createElement('div');
+        toolsDiv.style.fontSize = '12px';
+        toolsDiv.style.color = '#718096';
+        toolsDiv.style.marginTop = '8px';
+        toolsDiv.style.fontStyle = 'italic';
+        toolsDiv.textContent = `Tools used: ${tools.map(t => t.tool).join(', ')}`;
+        messageDiv.appendChild(toolsDiv);
+    }
+    
+    container.appendChild(messageDiv);
+    scrollToBottom();
+}
+
+// Add system message
+function addSystemMessage(text) {
+    const container = document.getElementById('chatMessages');
+    const messageDiv = document.createElement('div');
+    messageDiv.className = 'message system';
+    // Use innerHTML for emoji display
+    messageDiv.innerHTML = text;
+    container.appendChild(messageDiv);
+    scrollToBottom();
+}
+
+// Append to assistant message (for streaming)
+function appendToAssistantMessage(text) {
+    const container = document.getElementById('chatMessages');
+    let lastMessage = container.lastElementChild;
+    
+    // Remove typing indicator if present
+    if (lastMessage && lastMessage.classList.contains('typing-indicator')) {
+        container.removeChild(lastMessage);
+        lastMessage = container.lastElementChild;
+    }
+    
+    // Check if last message is from assistant
+    if (lastMessage && lastMessage.classList.contains('assistant')) {
+        // Append to existing message
+        lastMessage.textContent += text;
+    } else {
+        // Create new assistant message
+        const messageDiv = document.createElement('div');
+        messageDiv.className = 'message assistant';
+        messageDiv.textContent = text;
+        container.appendChild(messageDiv);
+    }
+    
+    scrollToBottom();
+}
+
+// Add typing indicator
+function addTypingIndicator() {
+    const container = document.getElementById('chatMessages');
+    const indicator = document.createElement('div');
+    indicator.className = 'message assistant typing-indicator';
+    indicator.innerHTML = `
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+        <div class="typing-dot"></div>
+    `;
+    container.appendChild(indicator);
+    scrollToBottom();
+}
+
+// Remove typing indicator
+function removeTypingIndicator() {
+    const container = document.getElementById('chatMessages');
+    const indicator = container.querySelector('.typing-indicator');
+    if (indicator) {
+        container.removeChild(indicator);
+    }
+}
+
+// Scroll to bottom
+function scrollToBottom() {
+    const container = document.getElementById('chatMessages');
+    container.scrollTop = container.scrollHeight;
+}
+
+// Disable send button
+function disableSendButton() {
+    document.getElementById('sendButton').disabled = true;
+}
+
+// Enable send button
+function enableSendButton() {
+    document.getElementById('sendButton').disabled = false;
+}
+
+// Load models
+async function loadModels() {
+    try {
+        const response = await fetch('/api/models');
+        const data = await response.json();
+        const container = document.getElementById('modelOptions');
+        
+        data.models.forEach((model, index) => {
+            const div = document.createElement('div');
+            div.className = 'model-option';
+            div.innerHTML = `
+                <strong>${escapeHtml(model.name)}</strong><br>
+                <small>${escapeHtml(model.provider)}</small>
+            `;
+            div.onclick = () => {
+                // Remove active class from all
+                document.querySelectorAll('.model-option').forEach(el => {
+                    el.classList.remove('active');
+                });
+                // Add active class to clicked
+                div.classList.add('active');
+                currentModel = model.id;
+                addSystemMessage(`Switched to ${escapeHtml(model.name)} model`);
+            };
+            container.appendChild(div);
+            
+            // Set first model as default
+            if (index === 0) {
+                div.classList.add('active');
+                currentModel = model.id;
+            }
+        });
+    } catch (error) {
+        console.error('Error loading models:', error);
+    }
+}
+
+// Load tools
+async function loadTools() {
+    try {
+        const response = await fetch('/api/tools');
+        const data = await response.json();
+        const container = document.getElementById('toolList');
+        
+        data.tools.forEach(tool => {
+            const span = document.createElement('span');
+            span.className = 'tool-tag';
+            span.textContent = tool.name;
+            container.appendChild(span);
+        });
+    } catch (error) {
+        console.error('Error loading tools:', error);
+    }
+}
+</script>
+</body>
+</html>
