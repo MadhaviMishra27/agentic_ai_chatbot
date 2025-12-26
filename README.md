@@ -16,7 +16,7 @@ File Processing: Upload and process text, PDF, images, and documents
 
 ## UI Preview
 
-![Lumina UI](images\image.png)
+![Lumina UI](images/image.png)
 
 🎨 Modern UI
 Responsive Design: Works on desktop and mobile
